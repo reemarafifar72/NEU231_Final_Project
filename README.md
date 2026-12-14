@@ -45,6 +45,7 @@ and wiring). Tables: `figures/cifar10/` and `figures/control1/` (Fashion-MNIST),
 | supra-only, tuned (p 1.5, leak 0.1) | 56.72 +/- 0.31 | 3 | -0.71 +/- 1.12 |
 | Ca-only, default threshold 1.0 | 55.50 +/- 0.23 | 3 | -1.92 +/- 1.11 |
 | Per-dendrite mix 12:3:1 (biological), threshold 0.3 | 56.84 +/- 1.08 | 3 | -0.59 +/- 0.42 |
+| Per-dendrite mix 1:1:1 (equal), threshold 0.3 | 56.87 +/- 0.67 | 3 | -0.56 +/- 1.25 |
 | Per-dendrite mix 1:3:12 (Ca-heavy), threshold 0.3 | 57.72 +/- 0.46 | 3 | +0.30 +/- 0.87 |
 
 1. **Replication.** The LeakyReLU baseline reproduces the paper on CIFAR-10. On Fashion-MNIST
@@ -65,8 +66,10 @@ and wiring). Tables: `figures/cifar10/` and `figures/control1/` (Fashion-MNIST),
    and with 1e-3 it is +2.95 +/- 0.59 (3 of 3 seeds each), though decay lowers both models'
    accuracy. Early stopping changes little at 16 x 256.
 7. **Mixing types adds nothing.** V1 mixed is level with the best single type on CIFAR-10 and
-   ties the baseline on Fashion-MNIST (89.24). Among per-dendrite mixes, more Ca dendrites is
-   better and the biological 12:3:1 ratio is the worst.
+   ties the baseline on Fashion-MNIST (89.24). Among per-dendrite mixes compared at the same
+   Ca threshold (0.3), the Ca-heavy 1:3:12 is highest (57.72) and the biological 12:3:1 ties
+   the equal 1:1:1 for lowest (56.84 and 56.87). All three are within about one SD of the
+   baseline and none reaches the best single type, so the ratio barely matters.
 8. **The Ca gate is a gain switch, not a coincidence detector.** It gives no advantage; gate
    values are bimodal and nearly unrelated to basal drive (r = -0.19).
 9. **Trained Ca dendrites are selective.** On CIFAR-10, 78% of outputs sit near 0 or 1 and 85%
@@ -257,6 +260,11 @@ python plot_results.py                       # figures/8_ratio_sweep.png + ratio
 
 Figure 8 shows each ratio with error bars against the best single nonlinearity and the V1
 mixed model at the same size; the CSV adds a "ratio wins" / "no advantage" verdict.
+
+With `--select best-val` each ratio's constants are chosen separately, so the points in
+figure 8 need not share a Ca threshold. In the committed CIFAR-10 figure the 12:3:1 and
+1:3:12 points are at threshold 0.3 and the 1:1:1 point is at the default 1.0 (56.33). To
+compare ratios with each other, use the matched-threshold rows in the results table above.
 
 ## Tuning the biological nonlinearities
 
